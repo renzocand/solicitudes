@@ -1,0 +1,19 @@
+# Dependencias e artefactos: se regeneran dentro del contenedor con `npm ci`.
+node_modules
+dist
+
+# Salidas de tests E2E.
+playwright-report
+test-results
+
+# Entorno y control de versiones.
+.git
+.gitignore
+.env
+.env.*
+*.log
+
+# Editor / SO.
+.vscode
+.idea
+.DS_Store

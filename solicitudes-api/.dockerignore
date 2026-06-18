@@ -1,0 +1,14 @@
+# Artefactos de build: el jar se genera dentro del contenedor.
+target
+
+# Control de versiones y entorno.
+.git
+.gitignore
+.env
+.env.*
+*.log
+
+# Editor / SO.
+.vscode
+.idea
+.DS_Store

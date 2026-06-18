@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestor de Solicitudes — Colas + Detalle</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+<!-- Header -->
+<header class="bg-white border-b border-gray-200 px-6 h-14 flex items-center justify-between">
+  <span class="font-bold text-blue-700">Gestor de Solicitudes</span>
+  <span class="text-sm text-gray-500">operador · ENTIDAD</span>
+</header>
+
+<div class="flex">
+
+  <!-- ============ SIDEBAR DE COLAS ============ -->
+  <aside class="w-60 shrink-0 bg-white border-r border-gray-200 min-h-[calc(100vh-3.5rem)] p-4">
+    <button onclick="openRegistrar()" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-2 rounded-md mb-5">+ Nueva solicitud</button>
+    <p class="text-xs font-semibold text-gray-400 uppercase mb-2">Bandejas</p>
+    <div id="nav" class="space-y-1"></div>
+  </aside>
+
+  <!-- ============ CONTENIDO ============ -->
+  <main class="flex-1 min-w-0 p-6">
+
+    <!-- LISTADO DE LA COLA -->
+    <section id="view-cola">
+      <h1 id="cola-titulo" class="text-xl font-bold mb-4"></h1>
+
+      <!-- Toolbar: búsqueda + filtros -->
+      <div class="flex flex-wrap gap-2 mb-3">
+        <div class="relative flex-1 min-w-[220px]">
+          <span class="absolute left-3 top-2.5 text-gray-400 text-sm">🔍</span>
+          <input id="buscar" oninput="renderCola()" placeholder="Buscar por código, título o solicitante"
+                 class="w-full border border-gray-300 rounded-md pl-9 pr-3 py-2 text-sm">
+        </div>
+        <select id="fPri" onchange="renderCola()" class="border border-gray-300 rounded-md px-3 py-2 text-sm">
+          <option value="">Prioridad: todas</option>
+          <option value="baja">Baja</option><option value="media">Media</option>
+          <option value="alta">Alta</option><option value="critica">Crítica</option>
+        </select>
+        <select id="fCat" onchange="renderCola()" class="border border-gray-300 rounded-md px-3 py-2 text-sm">
+          <option value="">Categoría: todas</option>
+          <option value="soporte_ti">Soporte TI</option><option value="rrhh">RR.HH.</option>
+          <option value="compras">Compras</option><option value="infraestructura">Infraestructura</option>
+          <option value="administracion">Administración</option>
+        </select>
+      </div>
+
+      <div class="bg-white border border-gray-200 rounded-md overflow-hidden">
+        <table class="w-full text-sm">
+          <thead><tr class="bg-gray-900 text-white text-left">
+            <th class="px-4 py-3 cursor-pointer select-none" onclick="sortBy('id')">Código <span id="s-id"></span></th>
+            <th class="px-4 py-3 cursor-pointer select-none" onclick="sortBy('title')">Título <span id="s-title"></span></th>
+            <th class="px-4 py-3 cursor-pointer select-none" onclick="sortBy('req')">Solicitante <span id="s-req"></span></th>
+            <th class="px-4 py-3 cursor-pointer select-none" onclick="sortBy('pri')">Prioridad <span id="s-pri"></span></th>
+            <th class="px-4 py-3 cursor-pointer select-none" onclick="sortBy('st')">Estado <span id="s-st"></span></th>
+            <th class="px-4 py-3 text-center">Acciones</th>
+          </tr></thead>
+          <tbody id="cola-tbody" class="divide-y divide-gray-200"></tbody>
+        </table>
+        <div id="cola-vacio" class="hidden text-center text-gray-400 py-10">No hay solicitudes que coincidan.</div>
+      </div>
+      <p class="mt-3 text-sm text-gray-500" id="cola-conteo"></p>
+    </section>
+
+    <!-- DETALLE -->
+    <section id="view-detalle" class="hidden">
+      <button onclick="go('cola')" class="text-sm text-blue-600 hover:underline mb-3">‹ Volver a la bandeja</button>
+
+      <div class="grid lg:grid-cols-3 gap-5">
+        <!-- columna principal: datos + acciones -->
+        <div class="lg:col-span-2 space-y-5">
+          <div class="bg-white border border-gray-200 rounded-md p-6">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <p class="text-xs text-gray-400" id="d-cod"></p>
+                <h1 class="text-xl font-bold" id="d-title"></h1>
+              </div>
+              <span id="d-badge"></span>
+            </div>
+            <dl class="text-sm grid grid-cols-2 gap-4">
+              <div class="col-span-2"><dt class="text-gray-500">Descripción</dt><dd id="d-desc" class="mt-0.5"></dd></div>
+              <div><dt class="text-gray-500">Solicitante</dt><dd id="d-req"></dd></div>
+              <div><dt class="text-gray-500">Categoría</dt><dd id="d-cat"></dd></div>
+              <div><dt class="text-gray-500">Prioridad</dt><dd id="d-pri"></dd></div>
+              <div><dt class="text-gray-500">Creación</dt><dd id="d-fecha"></dd></div>
+            </dl>
+          </div>
+
+          <!-- acciones por estado -->
+          <div class="bg-white border border-gray-200 rounded-md p-5">
+            <p class="text-xs text-gray-400 mb-3" id="d-hint"></p>
+            <div id="d-acciones" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- columna lateral: historial (trazabilidad) -->
+        <div class="bg-white border border-gray-200 rounded-md p-5">
+          <h3 class="text-sm font-semibold text-gray-700 mb-4">Historial</h3>
+          <ol id="d-historial" class="space-y-4 text-sm"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDITAR -->
+    <section id="view-editar" class="hidden">
+      <button onclick="openDetalle(currentId)" class="text-sm text-blue-600 hover:underline mb-3">‹ Cancelar</button>
+      <h1 id="e-titulo" class="text-xl font-bold mb-4">Editar solicitud</h1>
+
+      <form onsubmit="guardarEdicion(event)" class="bg-gray-100 rounded-md p-6 space-y-4 text-sm max-w-2xl">
+        <div>
+          <label class="block font-semibold mb-1">Título *</label>
+          <input id="e-title" class="w-full bg-white border border-gray-300 rounded px-3 py-2">
+          <p class="hidden text-red-600 text-xs mt-1" data-eerr="title">El título es requerido.</p>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Descripción *</label>
+          <textarea id="e-desc" rows="3" class="w-full bg-white border border-gray-300 rounded px-3 py-2"></textarea>
+          <p class="hidden text-red-600 text-xs mt-1" data-eerr="desc">La descripción es requerida.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold mb-1">Solicitante *</label>
+            <input id="e-req" class="w-full bg-white border border-gray-300 rounded px-3 py-2">
+            <p class="hidden text-red-600 text-xs mt-1" data-eerr="req">El solicitante es requerido.</p>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Categoría *</label>
+            <select id="e-cat" class="w-full bg-white border border-gray-300 rounded px-3 py-2">
+              <option value="soporte_ti">Soporte TI</option><option value="rrhh">RR.HH.</option>
+              <option value="compras">Compras</option><option value="infraestructura">Infraestructura</option>
+              <option value="administracion">Administración</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Prioridad *</label>
+            <select id="e-pri" class="w-full bg-white border border-gray-300 rounded px-3 py-2">
+              <option value="baja">Baja</option><option value="media">Media</option>
+              <option value="alta">Alta</option><option value="critica">Crítica</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Estado</label>
+            <input id="e-estado" disabled class="w-full bg-gray-300/60 border border-gray-300 rounded px-3 py-2 text-gray-700">
+            <p class="text-xs text-gray-400 mt-1">El estado se cambia con las acciones del detalle, no aquí.</p>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">Actualizar</button>
+          <button type="button" onclick="openDetalle(currentId)" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-md text-sm font-medium">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- REGISTRAR -->
+    <section id="view-registrar" class="hidden">
+      <button onclick="selCola('todos')" class="text-sm text-blue-600 hover:underline mb-3">‹ Cancelar</button>
+      <h1 class="text-xl font-bold mb-4">Registrar solicitud</h1>
+
+      <form onsubmit="guardarRegistro(event)" class="bg-gray-100 rounded-md p-6 space-y-4 text-sm max-w-2xl">
+        <div>
+          <label class="block font-semibold mb-1">Título *</label>
+          <input id="r-title" class="w-full bg-white border border-gray-300 rounded px-3 py-2" placeholder="Ej. Acceso a servidor">
+          <p class="hidden text-red-600 text-xs mt-1" data-rerr="title">El título es requerido.</p>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Descripción *</label>
+          <textarea id="r-desc" rows="3" class="w-full bg-white border border-gray-300 rounded px-3 py-2" placeholder="Describe el detalle de la solicitud..."></textarea>
+          <p class="hidden text-red-600 text-xs mt-1" data-rerr="desc">La descripción es requerida.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-semibold mb-1">Solicitante *</label>
+            <input id="r-req" class="w-full bg-white border border-gray-300 rounded px-3 py-2" placeholder="Nombre del solicitante">
+            <p class="hidden text-red-600 text-xs mt-1" data-rerr="req">El solicitante es requerido.</p>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Categoría *</label>
+            <select id="r-cat" class="w-full bg-white border border-gray-300 rounded px-3 py-2">
+              <option value="">Selecciona una categoría</option>
+              <option value="soporte_ti">Soporte TI</option><option value="rrhh">RR.HH.</option>
+              <option value="compras">Compras</option><option value="infraestructura">Infraestructura</option>
+              <option value="administracion">Administración</option>
+            </select>
+            <p class="hidden text-red-600 text-xs mt-1" data-rerr="cat">La categoría es requerida.</p>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Prioridad *</label>
+            <select id="r-pri" class="w-full bg-white border border-gray-300 rounded px-3 py-2">
+              <option value="">Selecciona una prioridad</option>
+              <option value="baja">Baja</option><option value="media">Media</option>
+              <option value="alta">Alta</option><option value="critica">Crítica</option>
+            </select>
+            <p class="hidden text-red-600 text-xs mt-1" data-rerr="pri">La prioridad es requerida.</p>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Estado</label>
+            <input value="Pendiente" disabled class="w-full bg-gray-300/60 border border-gray-300 rounded px-3 py-2 text-gray-700">
+            <p class="text-xs text-gray-400 mt-1">Toda solicitud nueva inicia en "Pendiente".</p>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">Guardar</button>
+          <button type="button" onclick="selCola('todos')" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-md text-sm font-medium">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ MODAL (justificación) ============ -->
+<div id="modal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-lg w-full max-w-md shadow-xl">
+    <div class="px-5 py-3 border-b border-gray-200 flex justify-between items-center">
+      <h3 class="font-semibold" id="modal-titulo">Registrar acción</h3>
+      <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">✕</button>
+    </div>
+    <div class="p-5 space-y-3">
+      <div class="text-sm bg-gray-50 border border-gray-200 rounded p-2">
+        <span class="text-gray-500">Cambio:</span> <span id="modal-transicion" class="font-medium"></span>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Justificación / comentario <span class="text-red-500">*</span></label>
+        <textarea id="modal-coment" rows="3" class="w-full border border-gray-300 rounded px-3 py-2 text-sm" placeholder="Describe el motivo de la acción..."></textarea>
+        <p id="modal-err" class="hidden text-red-600 text-xs mt-1">El comentario es obligatorio para esta acción.</p>
+      </div>
+      <p class="text-xs text-gray-400">Esta acción quedará registrada en el historial (trazabilidad).</p>
+    </div>
+    <div class="px-5 py-3 border-t border-gray-200 flex justify-end gap-2">
+      <button onclick="closeModal()" class="px-4 py-2 rounded-md text-sm bg-gray-200 text-gray-700 hover:bg-gray-300">Cancelar</button>
+      <button onclick="confirmModal()" id="modal-confirm" class="px-4 py-2 rounded-md text-sm text-white">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="hidden fixed bottom-6 right-6 bg-green-600 text-white px-4 py-3 rounded-md text-sm font-medium shadow-lg"></div>
+
+<script>
+// ---------- Datos ----------
+let DATA = [
+  { id:1042, title:'Acceso a servidor de producción', desc:'Acceso temporal para el despliegue de la versión 2.4. Requiere VPN y SSH.', req:'María Gómez', cat:'infraestructura', pri:'critica', st:'pendiente', fecha:'14/06/2026',
+    hist:[{f:'14/06/2026 09:32', a:'Solicitud creada', by:'María Gómez', c:''}] },
+  { id:1041, title:'Compra de laptop nuevo ingreso', desc:'Equipo para nuevo ingreso del área de diseño. 16GB RAM y SSD.', req:'Juan Pérez', cat:'compras', pri:'alta', st:'pendiente', fecha:'14/06/2026',
+    hist:[{f:'14/06/2026 10:10', a:'Solicitud creada', by:'Juan Pérez', c:''}] },
+  { id:1040, title:'Alta de usuario VPN', desc:'Nuevo colaborador requiere acceso remoto.', req:'Pedro Ruiz', cat:'soporte_ti', pri:'media', st:'en_revision', fecha:'13/06/2026',
+    hist:[{f:'13/06/2026 08:00', a:'Solicitud creada', by:'Pedro Ruiz', c:''},{f:'13/06/2026 11:20', a:'Enviada a revisión', by:'Operador', c:''}] },
+  { id:1039, title:'Reembolso de viáticos', desc:'Viaje comercial a Lima del mes de mayo.', req:'Lucía Ramos', cat:'rrhh', pri:'media', st:'aprobada', fecha:'12/06/2026',
+    hist:[{f:'12/06/2026 09:00', a:'Solicitud creada', by:'Lucía Ramos', c:''},{f:'12/06/2026 15:00', a:'Aprobada', by:'Supervisor', c:''}] },
+  { id:1038, title:'Licencia Adobe', desc:'Renovación anual de licencia de diseño.', req:'Ana Torres', cat:'compras', pri:'media', st:'rechazada', fecha:'11/06/2026',
+    hist:[{f:'11/06/2026 09:00', a:'Solicitud creada', by:'Ana Torres', c:''},{f:'11/06/2026 16:30', a:'Rechazada', by:'Supervisor', c:'Presupuesto no disponible este trimestre.'}] },
+  { id:1037, title:'Restablecer contraseña correo', desc:'Bloqueo de cuenta tras 3 intentos fallidos.', req:'Carlos Díaz', cat:'soporte_ti', pri:'baja', st:'cerrada', fecha:'10/06/2026',
+    hist:[{f:'10/06/2026 09:00', a:'Solicitud creada', by:'Carlos Díaz', c:''},{f:'10/06/2026 09:30', a:'Aprobada', by:'Operador', c:''},{f:'10/06/2026 10:00', a:'Cerrada', by:'Operador', c:''}] },
+];
+
+const ESTADOS = {
+  pendiente:   { label:'Pendiente',   badge:'bg-amber-100 text-amber-700', dot:'bg-amber-500' },
+  en_revision: { label:'En revisión', badge:'bg-blue-100 text-blue-700',   dot:'bg-blue-500' },
+  aprobada:    { label:'Aprobada',    badge:'bg-green-100 text-green-700', dot:'bg-green-500' },
+  rechazada:   { label:'Rechazada',   badge:'bg-red-100 text-red-700',     dot:'bg-red-500' },
+  cerrada:     { label:'Cerrada',     badge:'bg-gray-200 text-gray-600',   dot:'bg-gray-400' },
+};
+const PRI = { baja:'Baja', media:'Media', alta:'Alta', critica:'Crítica' };
+const CAT = { soporte_ti:'Soporte TI', rrhh:'RR.HH.', compras:'Compras', infraestructura:'Infraestructura', administracion:'Administración' };
+
+// Máquina de estados. reason:true => abre modal de justificación
+const ACCIONES = {
+  pendiente:   [ {txt:'Enviar a revisión', to:'en_revision', reason:false, cls:'bg-blue-600 hover:bg-blue-700 text-white'},
+                 {txt:'Rechazar', to:'rechazada', reason:true, cls:'bg-red-600 hover:bg-red-700 text-white'} ],
+  en_revision: [ {txt:'Aprobar', to:'aprobada', reason:false, cls:'bg-green-600 hover:bg-green-700 text-white'},
+                 {txt:'Rechazar', to:'rechazada', reason:true, cls:'bg-red-600 hover:bg-red-700 text-white'},
+                 {txt:'Devolver', to:'pendiente', reason:true, cls:'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'} ],
+  aprobada:    [ {txt:'Cerrar', to:'cerrada', reason:false, cls:'bg-gray-700 hover:bg-gray-800 text-white'} ],
+  rechazada:   [ {txt:'Cerrar', to:'cerrada', reason:false, cls:'bg-gray-700 hover:bg-gray-800 text-white'} ],
+  cerrada:     [],
+};
+
+const cod = id => 'SOL-'+String(id).padStart(6,'0');
+const badge = s => `<span class="text-xs font-semibold px-2.5 py-1 rounded ${ESTADOS[s].badge}">${ESTADOS[s].label}</span>`;
+const count = s => DATA.filter(d=>d.st===s).length;
+
+let colaSel = 'todos';
+let currentId = null;
+let pendingAction = null; // {to, label} cuando se requiere modal
+let sortKey = 'id', sortDir = 'desc';
+const PRI_ORDEN = { baja:1, media:2, alta:3, critica:4 };
+const ST_ORDEN  = { pendiente:1, en_revision:2, aprobada:3, rechazada:4, cerrada:5 };
+
+// ---------- Navegación ----------
+function go(v){
+  ['cola','detalle','editar','registrar'].forEach(x=>document.getElementById('view-'+x).classList.add('hidden'));
+  document.getElementById('view-'+v).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+// ---------- Ordenamiento ----------
+function sortBy(k){
+  if(sortKey===k) sortDir = sortDir==='asc'?'desc':'asc';
+  else { sortKey=k; sortDir='asc'; }
+  renderCola();
+}
+
+// ---------- Sidebar ----------
+function renderNav(){
+  const items = ['todos',...Object.keys(ESTADOS)];
+  document.getElementById('nav').innerHTML = items.map(s=>{
+    const lbl = s==='todos'?'Todos':ESTADOS[s].label;
+    const n = s==='todos'?DATA.length:count(s);
+    const on = s===colaSel;
+    const dot = s==='todos'?'bg-gray-800':ESTADOS[s].dot;
+    return `<button onclick="selCola('${s}')" class="w-full flex items-center justify-between pl-3 pr-3 py-2 rounded-md text-sm border-l-2 ${on?'bg-blue-50 text-blue-700 font-semibold border-blue-600':'text-gray-700 border-transparent hover:bg-gray-100'}">
+      <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full ${dot}"></span>${lbl}</span>
+      <span class="text-xs ${on?'bg-blue-100 text-blue-700':'bg-gray-200 text-gray-600'} rounded-full px-2 py-0.5">${n}</span></button>`;
+  }).join('');
+}
+function selCola(s){ colaSel=s; renderCola(); go('cola'); }
+
+// ---------- Listado de la cola ----------
+function renderCola(){
+  renderNav();
+  document.getElementById('cola-titulo').textContent = 'Bandeja: ' + (colaSel==='todos'?'Todos':ESTADOS[colaSel].label);
+
+  const q   = (document.getElementById('buscar')?.value || '').toLowerCase();
+  const fp  = document.getElementById('fPri')?.value || '';
+  const fc  = document.getElementById('fCat')?.value || '';
+
+  // filtros: cola (estado) + búsqueda + prioridad + categoría
+  let rows = DATA.filter(d =>
+    (colaSel==='todos' || d.st===colaSel) &&
+    (!q || cod(d.id).toLowerCase().includes(q) || d.title.toLowerCase().includes(q) || d.req.toLowerCase().includes(q)) &&
+    (!fp || d.pri===fp) &&
+    (!fc || d.cat===fc)
+  );
+
+  // ordenamiento
+  rows.sort((a,b)=>{
+    let va, vb;
+    if(sortKey==='pri'){ va=PRI_ORDEN[a.pri]; vb=PRI_ORDEN[b.pri]; }
+    else if(sortKey==='st'){ va=ST_ORDEN[a.st]; vb=ST_ORDEN[b.st]; }
+    else if(sortKey==='id'){ va=a.id; vb=b.id; }
+    else { va=(a[sortKey]||'').toString().toLowerCase(); vb=(b[sortKey]||'').toString().toLowerCase(); }
+    if(va<vb) return sortDir==='asc'?-1:1;
+    if(va>vb) return sortDir==='asc'?1:-1;
+    return 0;
+  });
+
+  // indicadores de orden en cabeceras
+  ['id','title','req','pri','st'].forEach(k=>{
+    const el=document.getElementById('s-'+k);
+    if(el) el.textContent = sortKey===k ? (sortDir==='asc'?'▲':'▼') : '';
+  });
+
+  document.getElementById('cola-tbody').innerHTML = rows.map(d=>`
+    <tr class="hover:bg-gray-50 cursor-pointer" onclick="openDetalle(${d.id})">
+      <td class="px-4 py-3">${cod(d.id)}</td>
+      <td class="px-4 py-3">${d.title}</td>
+      <td class="px-4 py-3">${d.req}</td>
+      <td class="px-4 py-3">${PRI[d.pri]}</td>
+      <td class="px-4 py-3">${badge(d.st)}</td>
+      <td class="px-4 py-3 text-center"><span class="text-gray-500">👁</span></td>
+    </tr>`).join('');
+  document.getElementById('cola-vacio').classList.toggle('hidden', rows.length>0);
+  document.getElementById('cola-conteo').textContent = `Mostrando ${rows.length} de ${DATA.length}`;
+}
+
+// ---------- Detalle ----------
+function openDetalle(id){
+  currentId = id;
+  const d = DATA.find(x=>x.id===id);
+  document.getElementById('d-cod').textContent = cod(d.id);
+  document.getElementById('d-title').textContent = d.title;
+  document.getElementById('d-badge').innerHTML = badge(d.st);
+  document.getElementById('d-desc').textContent = d.desc;
+  document.getElementById('d-req').textContent = d.req;
+  document.getElementById('d-cat').textContent = CAT[d.cat];
+  document.getElementById('d-pri').textContent = PRI[d.pri];
+  document.getElementById('d-fecha').textContent = d.fecha;
+  renderAcciones(d);
+  renderHistorial(d);
+  go('detalle');
+}
+
+function renderAcciones(d){
+  const acts = ACCIONES[d.st];
+  let html = acts.map((a,i)=>`<button onclick="doAccion(${i})" class="px-4 py-2 rounded-md text-sm font-medium ${a.cls}">${a.txt}</button>`).join('');
+  if(d.st!=='cerrada')
+    html += `<button onclick="openEditar(${d.id})" class="px-4 py-2 rounded-md text-sm font-medium bg-white border border-gray-300 text-gray-700 hover:bg-gray-50">Editar</button>`;
+  document.getElementById('d-acciones').innerHTML = html;
+  document.getElementById('d-hint').textContent = acts.length
+    ? `Acciones disponibles desde "${ESTADOS[d.st].label}":`
+    : `"${ESTADOS[d.st].label}" es un estado final. Solo lectura.`;
+}
+
+function renderHistorial(d){
+  document.getElementById('d-historial').innerHTML = d.hist.slice().reverse().map((h,idx)=>`
+    <li class="relative pl-5">
+      <span class="absolute left-0 top-1 w-2.5 h-2.5 rounded-full ${idx===0?'bg-blue-600':'bg-gray-300'}"></span>
+      <p class="font-medium">${h.a}</p>
+      <p class="text-xs text-gray-400">${h.f} · ${h.by}</p>
+      ${h.c?`<p class="text-xs text-gray-600 mt-0.5 italic">"${h.c}"</p>`:''}
+    </li>`).join('');
+}
+
+// ---------- Ejecutar acción ----------
+function doAccion(i){
+  const d = DATA.find(x=>x.id===currentId);
+  const a = ACCIONES[d.st][i];
+  if(a.reason){
+    // requiere justificación → modal
+    pendingAction = a;
+    document.getElementById('modal-titulo').textContent = a.txt;
+    document.getElementById('modal-transicion').textContent = `${ESTADOS[d.st].label} → ${ESTADOS[a.to].label}`;
+    document.getElementById('modal-coment').value = '';
+    document.getElementById('modal-err').classList.add('hidden');
+    const btn = document.getElementById('modal-confirm');
+    btn.className = 'px-4 py-2 rounded-md text-sm text-white ' + (a.to==='rechazada'?'bg-red-600 hover:bg-red-700':'bg-blue-600 hover:bg-blue-700');
+    document.getElementById('modal').classList.remove('hidden');
+  } else {
+    aplicar(a.to, a.txt, '');
+  }
+}
+
+function aplicar(to, accionTxt, comentario){
+  const d = DATA.find(x=>x.id===currentId);
+  const desde = ESTADOS[d.st].label;
+  d.st = to;
+  d.hist.push({ f: ahora(), a: `${accionTxt} (${desde} → ${ESTADOS[to].label})`, by:'Operador', c: comentario });
+  renderAcciones(d);
+  renderHistorial(d);
+  document.getElementById('d-badge').innerHTML = badge(d.st);
+  renderNav();
+  toast(`Acción registrada: ${accionTxt}`);
+}
+
+// ---------- Editar ----------
+function openEditar(id){
+  currentId = id;
+  const d = DATA.find(x=>x.id===id);
+  document.getElementById('e-titulo').textContent = 'Editar solicitud ' + cod(d.id);
+  document.getElementById('e-title').value = d.title;
+  document.getElementById('e-desc').value = d.desc;
+  document.getElementById('e-req').value = d.req;
+  document.getElementById('e-cat').value = d.cat;
+  document.getElementById('e-pri').value = d.pri;
+  document.getElementById('e-estado').value = ESTADOS[d.st].label;
+  document.querySelectorAll('[data-eerr]').forEach(e=>e.classList.add('hidden'));
+  go('editar');
+}
+
+function guardarEdicion(ev){
+  ev.preventDefault();
+  document.querySelectorAll('[data-eerr]').forEach(e=>e.classList.add('hidden'));
+  const title=document.getElementById('e-title').value.trim();
+  const desc =document.getElementById('e-desc').value.trim();
+  const req  =document.getElementById('e-req').value.trim();
+  let ok=true;
+  const fail=k=>{document.querySelector(`[data-eerr="${k}"]`).classList.remove('hidden');ok=false;};
+  if(!title) fail('title'); if(!desc) fail('desc'); if(!req) fail('req');
+  if(!ok) return;
+  const d=DATA.find(x=>x.id===currentId);
+  Object.assign(d,{ title, desc, req,
+    cat: document.getElementById('e-cat').value,
+    pri: document.getElementById('e-pri').value });
+  d.hist.push({ f: ahora(), a:'Solicitud editada', by:'Operador', c:'' });
+  toast('Solicitud actualizada');
+  renderCola();
+  openDetalle(currentId);
+}
+
+// ---------- Modal ----------
+function closeModal(){ document.getElementById('modal').classList.add('hidden'); pendingAction=null; }
+function confirmModal(){
+  const c = document.getElementById('modal-coment').value.trim();
+  if(!c){ document.getElementById('modal-err').classList.remove('hidden'); return; }
+  const a = pendingAction;
+  document.getElementById('modal').classList.add('hidden');
+  aplicar(a.to, a.txt, c);
+  pendingAction=null;
+}
+
+// ---------- Util ----------
+function ahora(){
+  const n=new Date();
+  const p=x=>String(x).padStart(2,'0');
+  return `${p(n.getDate())}/${p(n.getMonth()+1)}/${n.getFullYear()} ${p(n.getHours())}:${p(n.getMinutes())}`;
+}
+let nextId = 1043;
+function openRegistrar(){
+  ['title','desc','req'].forEach(k=>document.getElementById('r-'+k).value='');
+  document.getElementById('r-cat').value=''; document.getElementById('r-pri').value='';
+  document.querySelectorAll('[data-rerr]').forEach(e=>e.classList.add('hidden'));
+  go('registrar');
+}
+function guardarRegistro(ev){
+  ev.preventDefault();
+  document.querySelectorAll('[data-rerr]').forEach(e=>e.classList.add('hidden'));
+  const title=document.getElementById('r-title').value.trim();
+  const desc =document.getElementById('r-desc').value.trim();
+  const req  =document.getElementById('r-req').value.trim();
+  const cat  =document.getElementById('r-cat').value;
+  const pri  =document.getElementById('r-pri').value;
+  let ok=true;
+  const fail=k=>{document.querySelector(`[data-rerr="${k}"]`).classList.remove('hidden');ok=false;};
+  if(!title) fail('title'); if(!desc) fail('desc'); if(!req) fail('req'); if(!cat) fail('cat'); if(!pri) fail('pri');
+  if(!ok) return;
+  const id=nextId++;
+  DATA.unshift({ id, title, desc, req, cat, pri, st:'pendiente', fecha: ahora().split(' ')[0],
+    hist:[{ f: ahora(), a:'Solicitud creada', by:'Operador', c:'' }] });
+  toast('Solicitud registrada');
+  colaSel='todos';
+  renderCola();
+  openDetalle(id);
+}
+let toastT;
+function toast(m){
+  const t=document.getElementById('toast'); t.textContent='✓ '+m; t.classList.remove('hidden');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add('hidden'),2600);
+}
+
+// init
+renderCola();
+</script>
+</body>
+</html>
