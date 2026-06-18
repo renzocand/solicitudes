@@ -65,7 +65,7 @@ en **PostgreSQL** (ver ADR-002). El sistema es un **monorepo** con tres piezas: 
 > **Proyecto base:** generado con `npm create vite` (plantilla React + TS). Trae **React 19 con
 > React Compiler** (memoización automática) y ESLint 10. Versiones exactas en `package.json`.
 >
-> **⚠️ Modo estricto obligatorio:** la plantilla de Vite **no activa `strict` por defecto**. Hay que
+> **Modo estricto obligatorio:** la plantilla de Vite **no activa `strict` por defecto**. Hay que
 > añadir `"strict": true` en `tsconfig.app.json` para cumplir el requisito de tipado estricto del
 > reto (15%) y la regla de "cero `any`" (ver ADR-004).
 >
@@ -237,10 +237,10 @@ solicitudes-api/src/main/java/com/renzo/solicitudes/
   CRUD de una entidad sin necesidad de SSR, SEO ni rutas de servidor. El tiempo es ajustado.
 - **Decisión:** Usar Vite + React como SPA, con React Router para la navegación.
 - **Consecuencias:**
-  - ✅ Setup mínimo, arranque y HMR muy rápidos; menos superficie de configuración.
-  - ✅ Foco total en lo que evalúan: componentes, tipado, UX y consumo de API.
-  - ⚠️ Se renuncia al punto de "valor agregado" por uso de Next.js (App Router, SSR).
-  - ⚠️ Sin SSR; irrelevante para una herramienta interna autenticada.
+  - Ventaja: Setup mínimo, arranque y HMR muy rápidos; menos superficie de configuración.
+  - Ventaja: Foco total en lo que evalúan: componentes, tipado, UX y consumo de API.
+  - Limitación: Se renuncia al punto de "valor agregado" por uso de Next.js (App Router, SSR).
+  - Limitación: Sin SSR; irrelevante para una herramienta interna autenticada.
 
 ### ADR-002 — Backend real con Spring Boot + PostgreSQL
 - **Estado:** Aceptada · **Fecha:** 17/06/2026 · *Supera la idea inicial de usar json-server.*
@@ -252,11 +252,11 @@ solicitudes-api/src/main/java/com/renzo/solicitudes/
   **PostgreSQL** como base de datos. Exponer los endpoints bajo `/api/v1/solicitudes`. Documentar la
   API con springdoc-openapi (Swagger) — opcional.
 - **Consecuencias:**
-  - ✅ Suma en "valor agregado" (Spring Boot reciente) y demuestra capacidad full-stack en banca.
-  - ✅ Las reglas de negocio (transiciones válidas, soft delete, trazabilidad) viven en el servidor.
-  - ✅ Persistencia real y relacional; base para crecer (auditoría, usuarios, etc.).
-  - ⚠️ Más trabajo y un contenedor extra (PostgreSQL) frente a un mock. Asumido a conciencia.
-  - ⚠️ Requiere configurar el datasource por variables de entorno y orquestar el orden de arranque
+  - Ventaja: Suma en "valor agregado" (Spring Boot reciente) y demuestra capacidad full-stack en banca.
+  - Ventaja: Las reglas de negocio (transiciones válidas, soft delete, trazabilidad) viven en el servidor.
+  - Ventaja: Persistencia real y relacional; base para crecer (auditoría, usuarios, etc.).
+  - Limitación: Más trabajo y un contenedor extra (PostgreSQL) frente a un mock. Asumido a conciencia.
+  - Limitación: Requiere configurar el datasource por variables de entorno y orquestar el orden de arranque
     (la API espera a que la BD esté lista) — resuelto en Docker Compose (ADR-009).
 
 ### ADR-003 — DELETE como *soft delete* (marcar como `cerrada`)
@@ -266,9 +266,9 @@ solicitudes-api/src/main/java/com/renzo/solicitudes/
 - **Decisión:** El DELETE realiza un **borrado lógico**: cambia `status` a `cerrada` (PATCH) en
   lugar de eliminar el registro.
 - **Consecuencias:**
-  - ✅ Se conserva el historial; coherente con un gestor de solicitudes real.
-  - ✅ Reversible y auditable.
-  - ⚠️ Las solicitudes "cerradas" siguen en la base; se manejan con filtro de estado.
+  - Ventaja: Se conserva el historial; coherente con un gestor de solicitudes real.
+  - Ventaja: Reversible y auditable.
+  - Limitación: Las solicitudes "cerradas" siguen en la base; se manejan con filtro de estado.
 
 ### ADR-004 — Tipado estricto con uniones literales (sin `any`)
 - **Estado:** Aceptada · **Fecha:** 17/06/2026
@@ -278,9 +278,9 @@ solicitudes-api/src/main/java/com/renzo/solicitudes/
   **uniones de literales**. Validar los datos que entran (formularios) con **Zod**, derivando
   los tipos del esquema.
 - **Consecuencias:**
-  - ✅ El compilador previene estados/prioridades inválidos en tiempo de desarrollo.
-  - ✅ Autocompletado y refactors seguros; cero `any`.
-  - ⚠️ Pequeño costo: mantener el esquema Zod y los tipos sincronizados (se mitiga derivando
+  - Ventaja: El compilador previene estados/prioridades inválidos en tiempo de desarrollo.
+  - Ventaja: Autocompletado y refactors seguros; cero `any`.
+  - Limitación: Pequeño costo: mantener el esquema Zod y los tipos sincronizados (se mitiga derivando
     los tipos desde Zod con `z.infer`).
 
 ### ADR-005 — Redux Toolkit con `createAsyncThunk` para el estado
@@ -295,11 +295,11 @@ solicitudes-api/src/main/java/com/renzo/solicitudes/
   los componentes leen vía selectores memoizados. La capa de servicios (Axios) queda aislada y es
   lo que invocan los thunks.
 - **Consecuencias:**
-  - ✅ Flujo unidireccional explícito y trazable (acción → thunk → estado), bien visto en banca.
-  - ✅ Estándar moderno de Redux (no el Redux clásico verboso); menos boilerplate con `createSlice`.
-  - ✅ `createAsyncThunk` da los estados `pending/fulfilled/rejected` listos para loading/error.
-  - ✅ Modelo mental idéntico a NgRx (store, actions, reducers, selectors, effects→thunks).
-  - ⚠️ Más código que una librería específica de data-fetching (ej. RTK Query / TanStack Query),
+  - Ventaja: Flujo unidireccional explícito y trazable (acción → thunk → estado), bien visto en banca.
+  - Ventaja: Estándar moderno de Redux (no el Redux clásico verboso); menos boilerplate con `createSlice`.
+  - Ventaja: `createAsyncThunk` da los estados `pending/fulfilled/rejected` listos para loading/error.
+  - Ventaja: Modelo mental idéntico a NgRx (store, actions, reducers, selectors, effects→thunks).
+  - Limitación: Más código que una librería específica de data-fetching (ej. RTK Query / TanStack Query),
     que automatizan caché e invalidación. Se asume a cambio de control total y de usar lo que el
     equipo domina. *Alternativa si se quisiera menos código:* RTK Query (dentro del mismo RTK).
 
@@ -310,9 +310,9 @@ solicitudes-api/src/main/java/com/renzo/solicitudes/
 - **Decisión:** **React Hook Form** para el manejo del formulario y **Zod** como esquema de
   validación (un único esquema reutilizado en crear y editar).
 - **Consecuencias:**
-  - ✅ Validación declarativa, mensajes por campo, buen rendimiento (menos renders).
-  - ✅ El mismo esquema tipa el formulario y valida — fuente única de verdad.
-  - ⚠️ Dependencias extra. *Alternativa más simple:* estado controlado con `useState` y validación
+  - Ventaja: Validación declarativa, mensajes por campo, buen rendimiento (menos renders).
+  - Ventaja: El mismo esquema tipa el formulario y valida — fuente única de verdad.
+  - Limitación: Dependencias extra. *Alternativa más simple:* estado controlado con `useState` y validación
     manual en el submit.
 
 ### ADR-007 — Diagramas mínimos con propósito (no C4 completo)
@@ -327,9 +327,9 @@ solicitudes-api/src/main/java/com/renzo/solicitudes/
   Se **omiten** los C4 de contexto y contenedores por triviales. ER y secuencia en **Mermaid**
   (GitHub los renderiza nativo); estados y despliegue en **PlantUML**.
 - **Consecuencias:**
-  - ✅ Documentación proporcional al tamaño del sistema; cada diagrama justifica su presencia.
-  - ✅ Argumento de criterio para la entrevista: "elegí los diagramas con propósito, no por checklist".
-  - ⚠️ Los diagramas PlantUML requieren un renderizador (extensión de VS Code o servidor PlantUML).
+  - Ventaja: Documentación proporcional al tamaño del sistema; cada diagrama justifica su presencia.
+  - Ventaja: Argumento de criterio para la entrevista: "elegí los diagramas con propósito, no por checklist".
+  - Limitación: Los diagramas PlantUML requieren un renderizador (extensión de VS Code o servidor PlantUML).
 
 ### ADR-008 — Componente de formulario único en 3 modos (crear / editar / ver)
 - **Estado:** Aceptada · **Fecha:** 17/06/2026
@@ -338,8 +338,8 @@ solicitudes-api/src/main/java/com/renzo/solicitudes/
 - **Decisión:** Un solo `SolicitudForm` con una prop `mode: 'create' | 'edit' | 'view'` que
   controla valores iniciales, estado `disabled` y la acción del botón.
 - **Consecuencias:**
-  - ✅ Menos duplicación, comportamiento consistente, más fácil de testear.
-  - ⚠️ El componente concentra algo de lógica condicional (acotada y explícita por `mode`).
+  - Ventaja: Menos duplicación, comportamiento consistente, más fácil de testear.
+  - Limitación: El componente concentra algo de lógica condicional (acotada y explícita por `mode`).
 
 ### ADR-009 — Docker Compose con tres servicios (web + api + db) y Nginx como proxy
 - **Estado:** Aceptada · **Fecha:** 17/06/2026
@@ -353,11 +353,11 @@ solicitudes-api/src/main/java/com/renzo/solicitudes/
   - **`db`**: PostgreSQL con un volumen para persistir los datos y un script de seed inicial.
   Todo en una red de Compose; un único `docker compose up` levanta el sistema completo.
 - **Consecuencias:**
-  - ✅ `docker compose up` deja todo operativo en cualquier SO con Docker (cumple el entregable).
-  - ✅ El front llama a rutas relativas `/api/v1` → Nginx proxya a la API: sin problemas de CORS.
-  - ✅ Imágenes de producción ligeras (Nginx para estáticos; JRE para la API, sin Maven en runtime).
-  - ✅ Datos persistentes en el volumen de Postgres; reproducible entre entornos.
-  - ⚠️ Orden de arranque importa: la API debe esperar a que Postgres acepte conexiones (healthcheck).
+  - Ventaja: `docker compose up` deja todo operativo en cualquier SO con Docker (cumple el entregable).
+  - Ventaja: El front llama a rutas relativas `/api/v1` → Nginx proxya a la API: sin problemas de CORS.
+  - Ventaja: Imágenes de producción ligeras (Nginx para estáticos; JRE para la API, sin Maven en runtime).
+  - Ventaja: Datos persistentes en el volumen de Postgres; reproducible entre entornos.
+  - Limitación: Orden de arranque importa: la API debe esperar a que Postgres acepte conexiones (healthcheck).
 
 ### ADR-010 — UX de colas (case management) con transiciones guiadas y trazabilidad
 - **Estado:** Aceptada · **Fecha:** 17/06/2026
@@ -371,11 +371,11 @@ solicitudes-api/src/main/java/com/renzo/solicitudes/
   - **Modal de justificación** solo cuando la acción lo requiere (rechazar, devolver): comentario obligatorio.
   - **Historial de trazabilidad** en el detalle: registra cada acción con fecha, autor y comentario.
 - **Consecuencias:**
-  - ✅ Coincide con el modelo mental del proceso; previene errores (Nielsen #5); escala con el volumen.
-  - ✅ Trazabilidad/auditoría: alineado con expectativas de banca y excelente argumento de entrevista.
-  - ✅ El estado deja de ser un campo editable del formulario: cambia solo por acciones controladas.
-  - ⚠️ Más componentes y lógica (acciones por estado, modal, timeline) que un CRUD plano.
-  - ✅ Las transiciones se validan **en el backend** (Spring Boot): el servidor rechaza un cambio de
+  - Ventaja: Coincide con el modelo mental del proceso; previene errores (Nielsen #5); escala con el volumen.
+  - Ventaja: Trazabilidad/auditoría: alineado con expectativas de banca y excelente argumento de entrevista.
+  - Ventaja: El estado deja de ser un campo editable del formulario: cambia solo por acciones controladas.
+  - Limitación: Más componentes y lógica (acciones por estado, modal, timeline) que un CRUD plano.
+  - Ventaja: Las transiciones se validan **en el backend** (Spring Boot): el servidor rechaza un cambio de
     estado inválido, no solo el front. Doble barrera de integridad.
 
 ### ADR-011 — Backend en capas con DTOs y manejo global de errores
@@ -389,9 +389,9 @@ solicitudes-api/src/main/java/com/renzo/solicitudes/
   - **DTOs** de entrada/salida (no se expone la `@Entity`); mapeo entidad↔DTO.
   - **`@RestControllerAdvice`** para manejo global de errores (respuestas de error uniformes).
 - **Consecuencias:**
-  - ✅ Separación de responsabilidades clara; testeable por capas; estándar en banca.
-  - ✅ La API no filtra detalles internos de la entidad; contrato estable.
-  - ⚠️ Algo más de boilerplate (DTOs + mapeo); se mitiga con Lombok y mappers simples.
+  - Ventaja: Separación de responsabilidades clara; testeable por capas; estándar en banca.
+  - Ventaja: La API no filtra detalles internos de la entidad; contrato estable.
+  - Limitación: Algo más de boilerplate (DTOs + mapeo); se mitiga con Lombok y mappers simples.
 
 ---
 

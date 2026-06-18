@@ -4,7 +4,7 @@
 > **criterios de aceptación** (la definición de "terminado"). Las reglas de negocio (RN) que toca
 > cada historia se referencian para mantener la trazabilidad con Arquitectura y ChecklistQA.
 
-**Estados:** ⬜ Pendiente · 🔵 En progreso · ✅ Terminado
+**Estados:** Pendiente · En progreso · Terminado
 
 ---
 
@@ -29,19 +29,19 @@
 
 | Prioridad | ID | Historia | Estado |
 |---|---|---|---|
-| 1 | HU001 | Navegación por bandejas (colas) | ⬜ |
-| 2 | HU002 | Listar solicitudes de la bandeja | ⬜ |
-| 3 | HU003 | Buscar, filtrar y ordenar | ⬜ |
-| 4 | HU004 | Registrar solicitud | ⬜ |
-| 5 | HU005 | Ver detalle de solicitud | ⬜ |
-| 6 | HU006 | Editar solicitud | ⬜ |
-| 7 | HU007 | Cambiar estado con acciones guiadas | ⬜ |
-| 8 | HU008 | Justificación de acciones (modal) | ⬜ |
-| 9 | HU009 | Historial / trazabilidad | ⬜ |
-| 10 | HU010 | Cambiar prioridad (PATCH) | ⬜ |
-| 11 | HU011 | Cerrar solicitud (soft delete) | ⬜ |
-| 12 | HU012 | Estados de carga, error y vacío | ⬜ |
-| 13 | HU013 | Diseño responsive | ⬜ |
+| 1 | HU001 | Navegación por bandejas (colas) | Pendiente |
+| 2 | HU002 | Listar solicitudes de la bandeja | Pendiente |
+| 3 | HU003 | Buscar, filtrar y ordenar | Pendiente |
+| 4 | HU004 | Registrar solicitud | Pendiente |
+| 5 | HU005 | Ver detalle de solicitud | Pendiente |
+| 6 | HU006 | Editar solicitud | Pendiente |
+| 7 | HU007 | Cambiar estado con acciones guiadas | Pendiente |
+| 8 | HU008 | Justificación de acciones (modal) | Pendiente |
+| 9 | HU009 | Historial / trazabilidad | Pendiente |
+| 10 | HU010 | Cambiar prioridad (PATCH) | Pendiente |
+| 11 | HU011 | Cerrar solicitud (soft delete) | Pendiente |
+| 12 | HU012 | Estados de carga, error y vacío | Pendiente |
+| 13 | HU013 | Diseño responsive | Pendiente |
 
 ---
 
